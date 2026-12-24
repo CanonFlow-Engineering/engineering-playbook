@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "canonflow-engineering-playbook"
+version = "0.1.0"
+description = "Review handoff checks for CanonFlow Engineering"
+readme = "README.md"
+requires-python = ">=3.14"
+license = "Apache-2.0"
+dependencies = []
+
+[project.scripts]
+playbook-review = "engineering_playbook.coordinate:main"
+engineering-playbook = "engineering_playbook.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true

@@ -1,0 +1,12 @@
+runner:
+  file: /state/.runner
+  capacity: 1
+  timeout: 5m
+  shutdown_timeout: 20s
+  labels: ["playbook-python-3.14.7:host"]
+  envs:
+    PLAYBOOK_FORGEJO_URL: http://forgejo-playbook:3000
+cache:
+  enabled: false
+host:
+  workdir_parent: /tmp/act

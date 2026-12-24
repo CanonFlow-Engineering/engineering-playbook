@@ -1,0 +1,67 @@
+name: Playbook verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: playbook-python-3.14.7
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Bind the candidate and tools
+        id: inputs
+        shell: bash
+        run: |
+          python --version | grep -Fx 'Python 3.14.7'
+          test "$(head -n 1 /opt/python-assay.source)" = 6cf8addac1227d21ef23553ac6c04b0d6b003016
+          cat /opt/python-assay.source
+          git init -q .
+          auth=$(printf 'x-access-token:%s' "$FORGEJO_TOKEN" | base64 -w0)
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader \
+            GIT_CONFIG_VALUE_0="Authorization: Basic $auth" GIT_TERMINAL_PROMPT=0 \
+            git -c http.followRedirects=false fetch --depth=1 --no-tags \
+              "${PLAYBOOK_FORGEJO_URL:?Runner requires its Forgejo URL}/${FORGEJO_REPOSITORY}.git" "${FORGEJO_SHA}"
+          unset auth
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$FORGEJO_SHA"
+          printf 'Candidate %s@%s\n' "$FORGEJO_REPOSITORY" "$FORGEJO_SHA"
+
+      - name: Compile and build the Python wheel
+        if: ${{ !cancelled() && steps.inputs.outcome == 'success' }}
+        shell: bash
+        run: |
+          python -X "pycache_prefix=$RUNNER_TEMP/pycache" -m compileall -q src tests
+          python -m pip --disable-pip-version-check wheel --no-index --no-build-isolation --no-deps \
+            --wheel-dir "$RUNNER_TEMP/wheel" .
+
+      - name: Native CLI tests
+        if: ${{ !cancelled() && steps.inputs.outcome == 'success' }}
+        shell: bash
+        run: PYTHONPATH=src python -m unittest discover -s tests -v
+
+      - name: Strict typing
+        if: ${{ !cancelled() && steps.inputs.outcome == 'success' }}
+        shell: bash
+        run: python -m mypy --no-incremental src tests
+
+      - name: PythonAssay domain check
+        if: ${{ !cancelled() && steps.inputs.outcome == 'success' }}
+        shell: bash
+        run: PYTHONPATH=/opt/python-assay/src python -m python_assay.cli check src/engineering_playbook/domain --json
+
+      - name: Desktop routing and PythonAssay
+        if: ${{ !cancelled() && steps.inputs.outcome == 'success' }}
+        shell: bash
+        run: |
+          python -X "pycache_prefix=$RUNNER_TEMP/pycache" -m compileall -q apps/desktop
+          python -m unittest discover -s apps/desktop -v
+          python -m mypy --no-incremental apps/desktop/domain apps/desktop/urls.py apps/desktop/test_workspace.py
+          PYTHONPATH=/opt/python-assay/src python -m python_assay.cli check apps/desktop/domain --json

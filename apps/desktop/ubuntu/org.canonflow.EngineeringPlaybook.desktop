@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Engineering Playbook
+Comment=Forgejo, Multica and the CanonFlow engineering tools
+Exec=/usr/bin/engineering-playbook-desktop
+Icon=applications-development
+Terminal=false
+Categories=Development;

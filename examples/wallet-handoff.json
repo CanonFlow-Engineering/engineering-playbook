@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "issue": "http://localhost:3000/arun/hallmark/issues/1",
+  "intent": "Review the signed Wallet release and check it on a clean host.",
+  "candidate": {
+    "repository": "arun/hallmark",
+    "revision": "29584b1a0452db90657276840c89ba2363c390bb"
+  },
+  "receipts": []
+}

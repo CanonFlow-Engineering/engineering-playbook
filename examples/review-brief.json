@@ -1,0 +1,11 @@
+{
+  "issue": "http://localhost:3000/arun/example/issues/12",
+  "pull": "http://localhost:3000/arun/example/pulls/17",
+  "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "multica": "http://localhost:3002/canonflow-engineering/issues/CFE-42",
+  "linkedPull": "http://localhost:3000/arun/example/pulls/17",
+  "decision": "review-12",
+  "author": "codex",
+  "reviewer": "kimi",
+  "profile": "change"
+}
